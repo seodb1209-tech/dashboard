@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>19개 부처 유튜브 구독자 현황</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#0a0c10;--bg2:#111318;--bg3:#1a1d25;
+    --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.12);
+    --text:#e8eaf0;--text2:#8b8fa8;--text3:#555870;
+    --accent:#4f8ef7;--accent2:#7eb8ff;--green:#34d399;--yellow:#fbbf24;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{background:var(--bg);color:var(--text);font-family:'Noto Sans KR',sans-serif;min-height:100vh;}
+  header{border-bottom:1px solid var(--border);padding:18px 32px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:rgba(10,12,16,0.94);backdrop-filter:blur(12px);z-index:100;}
+  .logo{display:flex;align-items:center;gap:12px;}
+  .logo-icon{width:32px;height:32px;background:var(--accent);border-radius:8px;display:flex;align-items:center;justify-content:center;}
+  .logo-icon svg{width:18px;height:18px;fill:white;}
+  .logo-text h1{font-size:15px;font-weight:700;letter-spacing:-0.3px;}
+  .logo-text p{font-size:11px;color:var(--text3);margin-top:1px;}
+  .header-right{display:flex;align-items:center;gap:14px;}
+  .last-updated{font-size:12px;color:var(--text3);font-family:'DM Mono',monospace;}
+  .refresh-btn{display:flex;align-items:center;gap:6px;padding:7px 14px;background:transparent;border:1px solid var(--border2);border-radius:8px;color:var(--text2);font-size:12px;font-family:'Noto Sans KR',sans-serif;cursor:pointer;transition:all 0.2s;}
+  .refresh-btn:hover{border-color:var(--accent);color:var(--accent2);}
+  .refresh-btn svg{width:13px;height:13px;fill:currentColor;}
+  .refresh-btn.loading svg{animation:spin 0.8s linear infinite;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+
+  #dashboard{padding:28px 32px 60px;}
+  .summary-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:28px;}
+  .summary-card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:18px 20px;}
+  .s-label{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:10px;}
+  .s-value{font-size:26px;font-weight:700;font-family:'DM Mono',monospace;letter-spacing:-1px;}
+  .s-sub{font-size:11px;color:var(--text3);margin-top:4px;}
+  .controls{display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap;}
+  .controls label{font-size:12px;color:var(--text3);}
+  .sort-btn{padding:6px 14px;background:transparent;border:1px solid var(--border);border-radius:20px;color:var(--text2);font-size:12px;font-family:'Noto Sans KR',sans-serif;cursor:pointer;transition:all 0.2s;}
+  .sort-btn.active{background:var(--accent);border-color:var(--accent);color:white;}
+  .sort-btn:hover:not(.active){border-color:var(--border2);color:var(--text);}
+  .status-wrap{margin-left:auto;display:flex;align-items:center;gap:8px;}
+  .status-dot{width:7px;height:7px;border-radius:50%;background:var(--green);animation:pulse 2s infinite;}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+  .channel-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px;}
+  .channel-card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:16px 18px;display:flex;align-items:center;gap:14px;transition:border-color 0.2s,transform 0.15s;cursor:pointer;text-decoration:none;color:inherit;}
+  .channel-card:hover{border-color:var(--border2);transform:translateY(-1px);}
+  .rank-badge{width:26px;height:26px;border-radius:6px;background:var(--bg3);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;font-family:'DM Mono',monospace;color:var(--text3);flex-shrink:0;}
+  .rank-badge.top1{background:rgba(251,191,36,0.15);color:var(--yellow);}
+  .rank-badge.top2{background:rgba(156,163,175,0.15);color:#9ca3af;}
+  .rank-badge.top3{background:rgba(180,120,80,0.12);color:#c88b5a;}
+  .channel-thumb{width:42px;height:42px;border-radius:50%;object-fit:cover;flex-shrink:0;background:var(--bg3);}
+  .channel-thumb-placeholder{width:42px;height:42px;border-radius:50%;background:var(--bg3);border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;color:var(--text3);font-weight:700;}
+  .channel-info{flex:1;min-width:0;}
+  .channel-name{font-size:13px;font-weight:700;color:var(--text);margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .channel-handle{font-size:11px;color:var(--text3);font-family:'DM Mono',monospace;}
+  .channel-stats{text-align:right;flex-shrink:0;}
+  .subs-count{font-size:17px;font-weight:700;font-family:'DM Mono',monospace;color:var(--accent2);letter-spacing:-0.5px;}
+  .subs-unit{font-size:11px;color:var(--text3);margin-top:2px;}
+  .subs-private{font-size:13px;color:var(--text3);}
+  .skeleton{background:linear-gradient(90deg,var(--bg2) 25%,var(--bg3) 50%,var(--bg2) 75%);background-size:200% 100%;animation:shimmer 1.4s infinite;border-radius:6px;}
+  @keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+  .chart-section{margin-top:28px;background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:24px;}
+  .chart-section h3{font-size:14px;font-weight:700;margin-bottom:20px;}
+  .chart-wrap{position:relative;height:300px;}
+  .loading-overlay{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;z-index:999;}
+  .loading-overlay h2{font-size:18px;font-weight:700;}
+  .loading-overlay p{font-size:13px;color:var(--text3);font-family:'DM Mono',monospace;}
+  .prog-bar{width:300px;height:4px;background:var(--bg3);border-radius:2px;overflow:hidden;}
+  .prog-fill{height:100%;background:var(--accent);border-radius:2px;transition:width 0.3s;}
+  @media(max-width:768px){header{padding:14px 16px;}#dashboard{padding:18px 14px 40px;}.summary-row{grid-template-columns:repeat(2,1fr);}.channel-grid{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">
+      <svg viewBox="0 0 24 24"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.33-6.34V8.69a8.27 8.27 0 004.84 1.56V6.8a4.85 4.85 0 01-1.07-.11z"/></svg>
+    </div>
+    <div class="logo-text">
+      <h1>정부부처 유튜브 현황</h1>
+      <p>19개 행정각부 공식 채널 실시간 구독자 추적</p>
+    </div>
+  </div>
+  <div class="header-right">
+    <span class="last-updated" id="last-updated">불러오는 중...</span>
+    <button class="refresh-btn" id="refresh-btn" onclick="fetchAll()">
+      <svg viewBox="0 0 24 24"><path d="M17.65 6.35A7.958 7.958 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+      새로고침
+    </button>
+  </div>
+</header>
+
+<!-- 로딩 오버레이 -->
+<div class="loading-overlay" id="loading-overlay">
+  <h2>📡 채널 정보 불러오는 중...</h2>
+  <p id="prog-label">잠시만 기다려주세요</p>
+  <div class="prog-bar"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+</div>
+
+<div id="dashboard">
+  <div class="summary-row">
+    <div class="summary-card"><div class="s-label">총 구독자</div><div class="s-value" id="total-subs">—</div><div class="s-sub">19개 부처 합산</div></div>
+    <div class="summary-card"><div class="s-label">데이터 채널</div><div class="s-value" id="loaded-count">—</div><div class="s-sub">구독자 공개 채널</div></div>
+    <div class="summary-card"><div class="s-label">최다 구독</div><div class="s-value" id="top-name" style="font-size:15px;letter-spacing:-0.2px;">—</div><div class="s-sub" id="top-subs">—</div></div>
+    <div class="summary-card"><div class="s-label">채널당 평균</div><div class="s-value" id="avg-subs">—</div><div class="s-sub">공개 채널 기준</div></div>
+  </div>
+  <div class="controls">
+    <label>정렬:</label>
+    <button class="sort-btn active" onclick="setSort('subs',this)">구독자 순</button>
+    <button class="sort-btn" onclick="setSort('name',this)">가나다 순</button>
+    <div class="status-wrap">
+      <div class="status-dot"></div>
+      <span style="font-size:11px;color:var(--text3);">실시간 · 5분 자동갱신</span>
+    </div>
+  </div>
+  <div class="channel-grid" id="channel-grid"></div>
+  <div class="chart-section">
+    <h3>구독자 현황 비교</h3>
+    <div class="chart-wrap"><canvas id="bar-chart"></canvas></div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const API_KEY = 'AIzaSyAwGYKLOHKi_t3qy8nx9bJPYJX29-uIjZw';
+
+const MINISTRIES = [
+  { name:'재정경제부',         handle:'재정경제부_mofe' },
+  { name:'교육부',             handle:'교육부' },
+  { name:'과학기술정보통신부', handle:'withmsip' },
+  { name:'외교부',             handle:'MOFAKorea' },
+  { name:'통일부',             handle:'mounikorea' },
+  { name:'법무부',             handle:'mojjustice01' },
+  { name:'국방부',             handle:'ROK_MND' },
+  { name:'행정안전부',         handle:'withyou3542' },
+  { name:'국가보훈부',         handle:'mpvakorea' },
+  { name:'문화체육관광부',     handle:'문화체육관광부' },
+  { name:'농림축산식품부',     handle:'mafrakorea' },
+  { name:'산업통상부',         handle:'motirkorea' },
+  { name:'보건복지부',         handle:'보건복지부' },
+  { name:'기후에너지환경부',   handle:'mceekorea' },
+  { name:'고용노동부',         handle:'moelkorea' },
+  { name:'성평등가족부',       handle:'성평등가족부' },
+  { name:'국토교통부',         handle:'korealand' },
+  { name:'해양수산부',         handle:'해양수산부' },
+  { name:'중소벤처기업부',     handle:'bizinfo1357' },
+];
+
+let channelData=[], barChart=null, sortMode='subs';
+
+function fmt(n){
+  if(!n||n===0)return null;
+  if(n>=100000000)return(n/100000000).toFixed(1)+'억';
+  if(n>=10000)return(n/10000).toFixed(1)+'만';
+  return n.toLocaleString();
+}
+
+async function fetchAll(){
+  document.getElementById('refresh-btn').classList.add('loading');
+  renderSkeletons();
+  const results=[];
+  for(let i=0;i<MINISTRIES.length;i++){
+    const m=MINISTRIES[i];
+    setProgress(i, m.name);
+    try{
+      const info=await fetchChannel(m.handle);
+      results.push({...m,...info,ok:true});
+    }catch(e){
+      console.warn(m.name,e.message);
+      results.push({...m,channelId:null,subs:0,thumb:null,url:null,ok:false});
+    }
+  }
+  channelData=results;
+  setProgress(MINISTRIES.length,'완료');
+  document.getElementById('loading-overlay').style.display='none';
+  updateSummary();
+  renderCards();
+  renderChart();
+  const now=new Date();
+  document.getElementById('last-updated').textContent=
+    now.toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',second:'2-digit'})+' 기준';
+  document.getElementById('refresh-btn').classList.remove('loading');
+}
+
+async function fetchChannel(handle){
+  // 1) forHandle
+  const r1=await fetch(`https://www.googleapis.com/youtube/v3/channels?part=statistics,snippet&forHandle=${encodeURIComponent(handle)}&key=${API_KEY}`);
+  const d1=await r1.json();
+  if(d1.error)throw new Error(d1.error.message);
+  if(d1.items&&d1.items.length>0)return parseItem(d1.items[0]);
+  // 2) search fallback
+  const r2=await fetch(`https://www.googleapis.com/youtube/v3/search?part=snippet&type=channel&q=${encodeURIComponent(handle)}&maxResults=1&key=${API_KEY}`);
+  const d2=await r2.json();
+  if(d2.error)throw new Error(d2.error.message);
+  if(!d2.items||d2.items.length===0)throw new Error('채널 없음');
+  const cid=d2.items[0].snippet.channelId;
+  const r3=await fetch(`https://www.googleapis.com/youtube/v3/channels?part=statistics,snippet&id=${cid}&key=${API_KEY}`);
+  const d3=await r3.json();
+  if(!d3.items||d3.items.length===0)throw new Error('상세 없음');
+  return parseItem(d3.items[0]);
+}
+
+function parseItem(item){
+  return{
+    channelId:item.id,
+    subs:parseInt(item.statistics.subscriberCount||'0'),
+    thumb:item.snippet.thumbnails?.default?.url||null,
+    url:`https://www.youtube.com/channel/${item.id}`
+  };
+}
+
+function setProgress(done,name){
+  const pct=Math.round((done/MINISTRIES.length)*100);
+  document.getElementById('prog-fill').style.width=pct+'%';
+  document.getElementById('prog-label').textContent=
+    done<MINISTRIES.length?`(${done}/${MINISTRIES.length}) ${name} 불러오는 중...`:'✓ 완료!';
+}
+
+function updateSummary(){
+  const loaded=channelData.filter(c=>c.subs>0);
+  const total=loaded.reduce((a,c)=>a+c.subs,0);
+  const top=[...loaded].sort((a,b)=>b.subs-a.subs)[0];
+  const avg=loaded.length>0?Math.round(total/loaded.length):0;
+  document.getElementById('total-subs').textContent=fmt(total)||'—';
+  document.getElementById('loaded-count').textContent=loaded.length+'개';
+  document.getElementById('top-name').textContent=top?top.name:'—';
+  document.getElementById('top-subs').textContent=top?(fmt(top.subs)||'')+' 구독자':'—';
+  document.getElementById('avg-subs').textContent=fmt(avg)||'—';
+}
+
+function setSort(mode,btn){
+  sortMode=mode;
+  document.querySelectorAll('.sort-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderCards();
+}
+
+function renderCards(){
+  const sorted=[...channelData].sort((a,b)=>
+    sortMode==='subs'?b.subs-a.subs:a.name.localeCompare(b.name,'ko')
+  );
+  const grid=document.getElementById('channel-grid');
+  grid.innerHTML='';
+  sorted.forEach((ch,i)=>{
+    const rank=i+1;
+    const rc=rank===1?'top1':rank===2?'top2':rank===3?'top3':'';
+    const thumb=ch.thumb
+      ?`<img class="channel-thumb" src="${ch.thumb}" alt="${ch.name}" onerror="this.outerHTML='<div class=channel-thumb-placeholder>${ch.name[0]}</div>'">`
+      :`<div class="channel-thumb-placeholder">${ch.name[0]}</div>`;
+    const stats=ch.subs>0
+      ?`<div class="subs-count">${fmt(ch.subs)}</div><div class="subs-unit">구독자</div>`
+      :`<div class="subs-private">비공개</div>`;
+    const card=document.createElement('a');
+    card.className='channel-card';
+    if(ch.url){card.href=ch.url;card.target='_blank';card.rel='noopener noreferrer';}
+    else card.style.cursor='default';
+    card.innerHTML=`
+      <div class="rank-badge ${rc}">${rank}</div>
+      ${thumb}
+      <div class="channel-info">
+        <div class="channel-name">${ch.name}</div>
+        <div class="channel-handle">@${ch.handle}</div>
+      </div>
+      <div class="channel-stats">${stats}</div>`;
+    grid.appendChild(card);
+  });
+}
+
+function renderSkeletons(){
+  document.getElementById('channel-grid').innerHTML=Array(19).fill(0).map(()=>`
+    <div class="channel-card" style="pointer-events:none;">
+      <div class="rank-badge skeleton" style="color:transparent">00</div>
+      <div class="channel-thumb-placeholder skeleton" style="border:none;"></div>
+      <div class="channel-info">
+        <div class="skeleton" style="height:13px;width:110px;margin-bottom:8px;"></div>
+        <div class="skeleton" style="height:11px;width:75px;"></div>
+      </div>
+      <div class="channel-stats">
+        <div class="skeleton" style="height:17px;width:55px;margin-bottom:5px;margin-left:auto;"></div>
+        <div class="skeleton" style="height:11px;width:35px;margin-left:auto;"></div>
+      </div>
+    </div>`).join('');
+}
+
+function renderChart(){
+  const visible=channelData.filter(c=>c.subs>0).sort((a,b)=>b.subs-a.subs);
+  if(!visible.length)return;
+  if(barChart)barChart.destroy();
+  const colors=visible.map((_,i)=>{
+    const t=i/Math.max(visible.length-1,1);
+    return`rgba(${Math.round(79+t*(30-79))},${Math.round(142+t*(100-142))},${Math.round(247+t*(200-247))},${0.9-t*0.35})`;
+  });
+  barChart=new Chart(document.getElementById('bar-chart').getContext('2d'),{
+    type:'bar',
+    data:{labels:visible.map(c=>c.name),datasets:[{data:visible.map(c=>c.subs),backgroundColor:colors,borderRadius:5,borderSkipped:false}]},
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>` ${ctx.parsed.y.toLocaleString()}명`},backgroundColor:'#1a1d25',titleColor:'#e8eaf0',bodyColor:'#7eb8ff',borderColor:'rgba(255,255,255,0.08)',borderWidth:1}},
+      scales:{
+        x:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#555870',font:{size:11},maxRotation:40}},
+        y:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#555870',font:{size:11},callback:v=>v>=10000?(v/10000).toFixed(0)+'만':v.toLocaleString()}}
+      }
+    }
+  });
+}
+
+// 페이지 로드 시 자동 시작
+window.onload=()=>{
+  fetchAll();
+  setInterval(fetchAll,5*60*1000);
+};
+</script>
+</body>
+</html>
